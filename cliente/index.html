@@ -301,7 +301,7 @@ dlgOpen(`<h3 style="margin-bottom:12px">Agregar acceso directo</h3><ol class="st
 (()=>{try{const b=$('#sc');if(b&&b.style&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches))b.style.display='none';}catch(e){}})();
 window.ask=ask;draw();
 /* ===== Tiempo real: Firebase Realtime Database (REST + SSE), sin librerías ===== */
-const LIVE_DEF={url:'',key:''};
+const LIVE_DEF={url:'https://bitacoraalmacen-default-rtdb.firebaseio.com',key:'almacenfisherandpaykel2026'};
 const LV={st:'off',n:0,es:null,wd:0,busy:false,cat:'',tm:0,pt:0,last:0,rd:0,sync:0};
 const lcfg=()=>{const c=S.rt||{};if(c.off)return null;const u=String(c.url||LIVE_DEF.url||'').trim().replace(/\/+$/,''),k=String(c.key||LIVE_DEF.key||'').trim();return /^(https:\/\/|http:\/\/localhost)/.test(u)&&k?{b:u+'/mx3/'+encodeURIComponent(k)}:null};
 function lvToast(t){let e=$('#lvt');if(!e){e=document.createElement('div');e.id='lvt';e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0a3a63;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 8px 30px #0006;transition:opacity .3s;max-width:90vw;text-align:center;pointer-events:none';document.body.appendChild(e)}e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0},4500)}
