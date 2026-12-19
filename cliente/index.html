@@ -121,7 +121,7 @@ footer b{color:var(--cy);font-weight:500}
 <meta name="mobile-web-app-capable" content="yes">
 </head><body>
 <header><div class="hb"><div class="hl" id="hl"></div><h1>Almacén MX3</h1><span class="pill" id="role"></span></div>
-<nav id="nav"></nav><div class="hr"><button class="ic" id="sc" title="Agregar acceso directo" aria-label="Agregar acceso directo" onclick="addSc()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></button><div class="clock" id="clk"></div></div></header>
+<nav id="nav"></nav><div class="hr"><button class="b" id="lv" onclick="lvDlg()" title="Actualización en tiempo real" style="font-size:12px;padding:6px 12px"></button><button class="ic" id="sc" title="Agregar acceso directo" aria-label="Agregar acceso directo" onclick="addSc()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></button><div class="clock" id="clk"></div></div></header>
 <main id="m"></main>
 <footer>© <span id="yr"></span> Almacén MX3, Fisher &amp; Paykel. <b>@cybercadtm</b></footer>
 <div id="dlg" class="ov"><form id="fm" class="md"></form></div>
@@ -138,7 +138,7 @@ i:[{n:'Aserrín (sacos)',k:'Insumo',q:12,m:5},{n:'Mopas (pzas)',k:'Insumo',q:6,m
 k:[],mv:[],a:[],e:[],ra:[],b:[]});
 let S;try{S=JSON.parse(localStorage.getItem(SK))}catch(e){}S=S||seed();mig();
 function mig(){S.seen=S.seen||[];S.ce=S.ce||[];S.ae=S.ae||[];S.k.forEach(k=>{if(!k.id)k.id=uid()});(S.ra=S.ra||[]).forEach(r=>{if(r.c==null)r.c=(r.p||[]).find(n=>n)||''});S.k.forEach(k=>{if(k.fails.includes('Extintor y limpieza'))k.fails=k.fails.filter(x=>x!='Extintor y limpieza').concat(['Extintor','Limpieza de montacargas'])});S.mv=S.mv||[];S.logo=S.logo||'';S.a=S.a||[];S.e=S.e||[];S.ra=S.ra||[];S.b=S.b||[];S.mi=S.mi||250;S.f.forEach(u=>{if(u.ms==null)u.ms=u.h});S.c.forEach(c=>{if(c.s=='Libre'||c.s=='Cargando')c.s='Funcionando';c.r=c.r||'';c.n=c.n||''})}
-const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S));window.lvKick&&lvKick()}catch(e){}};
 const col={'En uso':'ok',Baja:'mu',Funcionando:'ok','En revisión':'wa','En mantenimiento':'wa',Operativo:'ok',Revisión:'wa',Mantenimiento:'wa','Fuera de servicio':'bd',Libre:'mu',Cargando:'ok',Falla:'bd'};
 const C={ok:'#3df5a1',wa:'#ffb020',bd:'#ff4d6d',mu:'#8391b8'};
 const st=i=>i.q<=i.m?'bd':i.q<=i.m*1.5?'wa':'ok';
@@ -282,7 +282,7 @@ k.forEach(x=>{S.k.push(x);applyK(x)});c.forEach(e=>{S.seen.push(e.id);applyCh(e)
 const rdJ=(f,ok,bad)=>{const r=new FileReader;r.onload=()=>{let d=null;try{d=JSON.parse(r.result.replace(/^\ufeff/,''))}catch(e){}ok(d)};r.readAsText(f)};
 window.expCat=()=>dl('catalogo-mx3-'+day()+'.json',JSON.stringify({tipo:'catalogo-mx3',v:1,gen:new Date().toISOString(),mi:S.mi,f:S.f,c:S.c,a:S.a}),'application/json');
 window.impC=fs=>{if(!fs||!fs.length)return;Promise.all([...fs].map(f=>new Promise(r=>rdJ(f,r)))).then(a=>{const t=[0,0,0];let bad=0;a.forEach(d=>{if(!d||d.tipo!='cliente-mx3'){bad++;return}mergeC(d).forEach((v,i)=>t[i]+=v)});save();draw();msg('Importado: '+t[0]+' checklists, '+t[1]+' revisiones de cargadores y '+t[2]+' inspecciones de arneses.'+(bad?' '+bad+' archivo(s) no válido(s).':'')+' Los registros repetidos se ignoran.')})};
-window.impCat=f=>{if(!f)return;rdJ(f,d=>{if(!d||d.tipo!='catalogo-mx3')return msg('El archivo no es un catálogo del servidor.');S.f=d.f;S.c=d.c;S.a=d.a;S.mi=d.mi||250;S.cat=day();S.ce.slice().sort(byTs).forEach(applyCh);S.ae.slice().sort(byTs).forEach(applyAr);save();draw();msg('Catálogo cargado: '+S.f.length+' montacargas, '+S.c.length+' cargadores y '+S.a.length+' arneses.')})};
+window.impCat=f=>{if(!f)return;rdJ(f,d=>{if(!d||d.tipo!='catalogo-mx3')return msg('El archivo no es un catálogo del servidor.');applyCat(d);save();draw();msg('Catálogo cargado: '+S.f.length+' montacargas, '+S.c.length+' cargadores y '+S.a.length+' arneses.')})};
 window.expC=()=>dl('cliente-'+((S.cn||'mx3').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'mx3')+'-'+day()+'.json',JSON.stringify({tipo:'cliente-mx3',v:1,cn:S.cn||'',gen:new Date().toISOString(),k:S.k,ce:S.ce,ae:S.ae}),'application/json');
 const csvT=()=>[['Tipo','Fecha','Hora','Elemento','Elaboró','Turno','Resultado','Fallas','Horómetro','Batería','Nota','Cliente'],...S.k.map(k=>['Checklist',k.d,k.t,k.f,k.o,k.u,k.fails.length?'Con fallas':'Sin fallas',k.fails.join('; '),k.h,k.b,k.n,k.cn||S.cn]),...S.ce.map(e=>['Cargador',e.d,e.t,e.c,'','',e.s,'','','',e.n,e.cn||S.cn]),...S.ae.map(e=>['Arnés',e.d,e.t,e.a,'','',e.s,'','','',e.n,e.cn||S.cn])].map(l=>l.map(c=>'"'+String(vv(c)).replace(/"/g,'""')+'"').join(',')).join('\n');
 window.csvAll=()=>dl('registros-'+day()+'.csv',csvT(),'text/csv');
@@ -300,5 +300,37 @@ else st=mac?['En Safari: menú <b>Archivo</b> y luego <b>Añadir al Dock</b>.','
 dlgOpen(`<h3 style="margin-bottom:12px">Agregar acceso directo</h3><ol class="st">${st.map(x=>`<li>${x}</li>`).join('')}</ol><div class="act">${dp?'<button class="b p" type="submit">Instalar ahora</button>':''}<button class="b" type="button" id="cx">Cerrar</button></div>`,()=>{if(dp){dp.prompt();dp=null}})};
 (()=>{try{const b=$('#sc');if(b&&b.style&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches))b.style.display='none';}catch(e){}})();
 window.ask=ask;draw();
+/* ===== Tiempo real: Firebase Realtime Database (REST + SSE), sin librerías ===== */
+const LIVE_DEF={url:'',key:''};
+const LV={st:'off',n:0,es:null,wd:0,busy:false,cat:'',tm:0,pt:0,last:0,rd:0,sync:0};
+const lcfg=()=>{const c=S.rt||{};if(c.off)return null;const u=String(c.url||LIVE_DEF.url||'').trim().replace(/\/+$/,''),k=String(c.key||LIVE_DEF.key||'').trim();return /^(https:\/\/|http:\/\/localhost)/.test(u)&&k?{b:u+'/mx3/'+encodeURIComponent(k)}:null};
+function lvToast(t){let e=$('#lvt');if(!e){e=document.createElement('div');e.id='lvt';e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0a3a63;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 8px 30px #0006;transition:opacity .3s;max-width:90vw;text-align:center;pointer-events:none';document.body.appendChild(e)}e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0},4500)}
+function lvUi(){const b=$('#lv');if(!b)return;const c=lcfg(),m={off:['#8b9bab','Tiempo real'],on:['#22c55e','En vivo'],wait:['#f59e0b','Conectando…'],err:['#ef4444','Sin conexión']}[c?LV.st:'off'];b.innerHTML='<span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:'+m[0]+'"></span>'+m[1]+(CLIENT&&c&&LV.n?' · '+LV.n+' por enviar':'')}
+function lvDraw(){const d=$('#dlg'),a=(document.activeElement||{}).tagName||'';if(tab=='ck'||(d&&d.classList.contains('on'))||/^(INPUT|TEXTAREA|SELECT)$/.test(a)){LV.rd=1;return}LV.rd=0;draw()}
+/* Cliente: envía a la nube lo que aún no se ha enviado */
+function lvPush(){const c=lcfg();if(!CLIENT||!c)return;S.sm=S.sm||{};const q=[];[['k',S.k],['ce',S.ce],['ae',S.ae]].forEach(([t,a])=>a.forEach(x=>{if(x&&x.id&&!S.sm[x.id])q.push([t,x])}));LV.n=q.length;lvUi();if(!q.length||LV.busy||!navigator.onLine)return;LV.busy=true;const ch=q.slice(0,40),o={};ch.forEach(([t,x])=>{o[x.id]={t,cn:S.cn||'',at:Date.now(),j:JSON.stringify(x)}});
+fetch(c.b+'/ev.json',{method:'PATCH',body:JSON.stringify(o)}).then(r=>{if(!r.ok)throw 0;ch.forEach(([t,x])=>{S.sm[x.id]=1});try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}LV.busy=false;lvPush()}).catch(()=>{LV.busy=false;lvUi()})}
+/* Servidor: publica el catálogo (montacargas, cargadores, arneses) */
+function lvCat(){const c=lcfg();if(CLIENT||!c)return;const j=JSON.stringify({mi:S.mi,f:S.f,c:S.c,a:S.a});if(j==LV.cat)return;clearTimeout(LV.tm);LV.tm=setTimeout(()=>{fetch(c.b+'/cat.json',{method:'PUT',body:JSON.stringify({gen:Date.now(),j:j})}).then(r=>{if(r.ok)LV.cat=j}).catch(()=>{})},1200)}
+window.lvKick=()=>{try{if(!lcfg())return;if(CLIENT){clearTimeout(LV.pt);LV.pt=setTimeout(lvPush,400)}else lvCat()}catch(e){}};
+function applyCat(d){S.f=d.f||S.f;S.c=d.c||S.c;S.a=d.a||S.a;S.mi=d.mi||250;S.cat=day();S.ce.slice().sort(byTs).forEach(applyCh);S.ae.slice().sort(byTs).forEach(applyAr);S.sm=S.sm||{};S.k.forEach(k=>{if(k.id&&!S.sm[k.id]){const u=S.f.find(x=>x.id==k.f);if(u&&k.h!=null&&k.h>u.h)u.h=k.h}})}
+function lvCatIn(m){if(m.path!='/'||!m.data||!m.data.j)return;if(m.data.gen&&m.data.gen==S.cg)return;let d;try{d=JSON.parse(m.data.j)}catch(e){return}applyCat(d);S.cg=m.data.gen;save();lvDraw();if(LV.sync)lvToast('Catálogo actualizado');LV.sync=Date.now()}
+const lvBuf=[];let lvT=0;
+function lvEvIn(m){const add=(id,v)=>{if(v&&v.j)lvBuf.push([id,v])};if(m.path=='/'){if(m.data&&typeof m.data=='object')Object.keys(m.data).forEach(i=>add(i,m.data[i]))}else{const p=m.path.split('/').filter(Boolean);if(p.length==1)add(p[0],m.data)}clearTimeout(lvT);lvT=setTimeout(lvFlush,250)}
+function lvFlush(){const c=lcfg(),d={k:[],ce:[],ae:[]},old={};let one=null;lvBuf.splice(0).forEach(([id,v])=>{let x;try{x=JSON.parse(v.j)}catch(e){return}if(v.t=='k'){x.fails=x.fails||[];d.k.push(x);one=x}else if(d[v.t])d[v.t].push(x);if(v.at&&v.at<Date.now()-30*864e5)old[id]=null});
+const r=mergeC(d),n=r[0]+r[1]+r[2];LV.sync=Date.now();if(n){save();lvDraw();lvToast(n==1&&r[0]==1&&one?'Nuevo checklist de '+one.f+(one.o?' · '+one.o:''):n+' registros nuevos de los clientes')}lvCat();if(c&&Object.keys(old).length)fetch(c.b+'/ev.json',{method:'PATCH',body:JSON.stringify(old)}).catch(()=>{})}
+function lvListen(p,fn){const c=lcfg();if(!c||!window.EventSource)return;try{LV.es&&LV.es.close()}catch(e){}const es=new EventSource(c.b+p+'.json');LV.es=es;LV.last=Date.now();LV.st='wait';lvUi();
+const h=e=>{LV.last=Date.now();LV.st='on';lvUi();let m;try{m=JSON.parse(e.data)}catch(x){return}if(m)fn(m)};
+es.addEventListener('put',h);es.addEventListener('patch',h);es.addEventListener('keep-alive',()=>{LV.last=Date.now()});es.addEventListener('cancel',()=>{es.close();LV.st='err';lvUi()});es.addEventListener('auth_revoked',()=>{es.close();LV.st='err';lvUi()});
+es.onopen=()=>{LV.st='on';lvUi()};es.onerror=()=>{LV.st=navigator.onLine?'err':'wait';lvUi()}}
+function lvStart(){clearInterval(LV.wd);try{LV.es&&LV.es.close()}catch(e){}LV.es=null;const c=lcfg();if(!c){LV.st='off';lvUi();return}
+if(CLIENT){lvListen('/cat',lvCatIn);lvPush()}else{lvListen('/ev',lvEvIn);LV.cat='';lvCat()}
+LV.wd=setInterval(()=>{if(!lcfg()||document.hidden)return;if(!LV.es||LV.es.readyState==2||Date.now()-LV.last>100000)return lvStart();if(CLIENT)lvPush();if(LV.rd)lvDraw()},20000)}
+const lvOk=()=>!!lcfg()&&LV.es&&LV.es.readyState!=2&&Date.now()-LV.last<100000;
+if(window.addEventListener){addEventListener('online',()=>{if(lcfg())lvStart()});addEventListener('visibilitychange',()=>{if(!document.hidden&&lcfg()&&!lvOk())lvStart()})}
+window.lvOff=()=>{S.rt={off:1};save();$('#dlg').classList.remove('on');lvStart()};
+window.lvDlg=()=>{const c=S.rt||{},on=lcfg(),st={off:'Apagado',on:'Conectado: los cambios llegan al instante.',wait:'Conectando…',err:'Sin conexión: se reintenta solo.'}[on?LV.st:'off'];
+dlgOpen(`<h3 style="margin-bottom:10px">Tiempo real</h3><p style="color:var(--mu);margin-bottom:12px">${CLIENT?'Recibe el catálogo del servidor y envía tus checklists':'Recibe los checklists de los clientes y publica el catálogo'} al instante por internet (Firebase). Sin señal todo sigue funcionando y se sincroniza al volver. Todos los equipos deben usar la misma dirección y la misma clave.</p><div class="f"><label>Dirección de la base de datos<input id="lvu" value="${E(c.url||LIVE_DEF.url)}" placeholder="https://xxxx-default-rtdb.firebaseio.com"></label><label>Clave del almacén<input id="lvk" value="${E(c.key||LIVE_DEF.key)}" placeholder="una clave larga y secreta"></label></div><p style="margin:12px 0"><b>Estado:</b> ${st}${LV.sync?' Último movimiento: '+new Date(LV.sync).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+'.':''}${CLIENT&&LV.n?' Por enviar: '+LV.n+'.':''}</p><div class="act"><button class="b p" type="submit">Guardar y conectar</button><button class="b" type="button" onclick="lvOff()">Desactivar</button><button class="b" type="button" id="cx">Cerrar</button></div>`,()=>{S.rt={url:$('#lvu').value.trim(),key:$('#lvk').value.trim()};save();lvStart()})};
+lvStart();lvUi();
 </script><script>if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script>
 </body></html>

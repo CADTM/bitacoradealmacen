@@ -1,4 +1,4 @@
-const P='mx3-servidor-',V=P+'v1';
+const P='mx3-servidor-',V=P+'v2';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(x=>x.startsWith(P)&&x!=V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
